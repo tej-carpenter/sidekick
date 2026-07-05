@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "E:\projects\sidekick 2\backend\app\api\routes\sidekick.py", line 77, in chat_with_sidekick
+    db_roadmap = Roadmap(
+                 ^^^^^^^
+UnboundLocalError: cannot access local variable 'Roadmap' where it is not associated with a value
