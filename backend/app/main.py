@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.routes import api_router
+from app.api.routes import api_router, google_auth
 from app.core.config import settings
 
 app = FastAPI(
@@ -19,7 +19,8 @@ app.add_middleware(
 )
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
+app.include_router(google_auth.router, prefix="/api/v1/auth/google", tags=["google-auth"])
 
-@app.get("/")
+@app.get("/health")
 def root():
     return {"message": "Welcome to Sidekick API"}

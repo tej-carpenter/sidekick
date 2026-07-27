@@ -18,6 +18,23 @@ class DocumentProcessor:
                     "page_number": str(page_num + 1),
                     "text": text.strip()
                 })
+                
+        # Fallback for scanned/image PDFs
+        if not pages_data or sum(len(p["text"]) for p in pages_data) < 50:
+            try:
+                import google.generativeai as genai
+                from app.core.config import settings
+                genai.configure(api_key=settings.GEMINI_API_KEY)
+                
+                uploaded_file = genai.upload_file(path=file_path)
+                model = genai.GenerativeModel(model_name="gemini-2.5-flash")
+                response = model.generate_content(["Extract all text from this document accurately. Do not add markdown blocks or commentary.", uploaded_file])
+                
+                if response.text and response.text.strip():
+                    return [{"page_number": "1", "text": response.text.strip()}]
+            except Exception as e:
+                print(f"Gemini OCR fallback failed: {e}")
+                
         return pages_data
 
     @staticmethod

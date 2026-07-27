@@ -134,6 +134,30 @@ sidekick/
     ├── tailwind.config.ts
     └── package.json
 ```
+---
+
+## Architecture Diagram
+
+![](https://res.cloudinary.com/dcggnrkuy/image/upload/v1785151873/1784953821347_vostu8.jpg)
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="https://res.cloudinary.com/dcggnrkuy/image/upload/v1785151779/1784953820719_z6ybei.jpg" width="45%" alt="Dashboard"/>
+  <img src="https://res.cloudinary.com/dcggnrkuy/image/upload/v1785151816/1784953820688_eqxf11.jpg" width="45%" alt="Chat"/>
+</p>
+
+<p align="center">
+  <img src="https://res.cloudinary.com/dcggnrkuy/image/upload/v1785151832/1784953820372_dnxbz4.jpg" width="45%" alt="Knowledge Base"/>
+  <img src="https://res.cloudinary.com/dcggnrkuy/image/upload/v1785151852/1784953820353_pl5txf.jpg" width="45%" alt="Profile"/>
+</p>
+
+<p align="center">
+  <img src="https://res.cloudinary.com/dcggnrkuy/image/upload/v1785151860/1784953821065_fhm1io.jpg" width="45%" alt="Roadmaps"/>
+  <img src="https://res.cloudinary.com/dcggnrkuy/image/upload/v1785151868/1784953820597_f4qnd3.jpg" width="45%" alt="Events"/>
+</p>
 
 ---
 

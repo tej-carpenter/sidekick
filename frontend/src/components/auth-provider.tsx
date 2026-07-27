@@ -12,6 +12,7 @@ interface User {
   cgpa?: number;
   interests?: string;
   career_goal?: string;
+  google_calendar_connected?: boolean;
 }
 
 interface AuthContextType {

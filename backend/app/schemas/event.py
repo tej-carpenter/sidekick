@@ -9,6 +9,8 @@ class EventBase(BaseModel):
     event_date: str
     source_type: str
     status: str = "Upcoming - Registered"
+    recurrence: Optional[str] = None
+    is_synced: bool = False
 
 class EventCreate(EventBase):
     pass

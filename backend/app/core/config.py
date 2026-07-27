@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str
     CHROMA_PERSIST_DIRECTORY: str = "./chroma_data"
     
+    # Google OAuth
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    
     COLLEGE_EMAIL_DOMAINS: str = "nitt.edu,gmail.com,outlook.com"
     
     class Config:

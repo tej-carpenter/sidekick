@@ -1,13 +1,14 @@
 import asyncio
-import sys
-sys.path.append('.')
-from app.services.gemini_service import GeminiService
-from dotenv import load_dotenv
-load_dotenv()
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.future import select
+from app.db.models import Roadmap
+
 async def main():
-    intent = await GeminiService.detect_roadmap_intent('create a roadmap')
-    print('Intent:', intent)
-    if intent and 'title' in intent:
-        roadmap = await GeminiService.generate_roadmap({'name':'A'}, intent['title'])
-        print(roadmap)
+    engine = create_async_engine('postgresql+asyncpg://postgres.zvxbefqrvatdasvrpnhe:aZxJGnuRPuXXvKFf@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres')
+    async with AsyncSession(engine) as db:
+        result = await db.execute(select(Roadmap).where(Roadmap.title.ilike('%Cyber Security%')).order_by(Roadmap.created_at.desc()))
+        r = result.scalars().first()
+        print(repr(r.content) if r else 'Not found')
+    await engine.dispose()
+
 asyncio.run(main())

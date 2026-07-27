@@ -18,8 +18,17 @@ class User(Base):
     interests = Column(Text, nullable=True)
     career_goal = Column(Text, nullable=True)
     
+    # Google Calendar Integration
+    google_access_token = Column(String, nullable=True)
+    google_refresh_token = Column(String, nullable=True)
+    google_token_expiry = Column(DateTime, nullable=True)
+    
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    @property
+    def google_calendar_connected(self) -> bool:
+        return bool(self.google_refresh_token)
 
     documents = relationship("Document", back_populates="owner")
     roadmaps = relationship("Roadmap", back_populates="user")
@@ -110,6 +119,8 @@ class Event(Base):
     event_date = Column(String, nullable=False) # Store as string for simpler parsing, or DateTime.
     source_type = Column(String, nullable=False, default="SYSTEM") # DOCUMENT, CHAT
     status = Column(String, nullable=False, default="Upcoming - Registered")
+    recurrence = Column(String, nullable=True) # e.g. RRULE:FREQ=WEEKLY
+    is_synced = Column(Boolean, default=False)
     
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

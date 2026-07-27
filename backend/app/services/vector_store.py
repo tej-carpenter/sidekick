@@ -3,7 +3,9 @@ from chromadb.config import Settings
 import uuid
 import google.generativeai as genai
 from app.core.config import settings
+import logging
 
+logger = logging.getLogger(__name__)
 # Initialize ChromaDB client
 chroma_client = chromadb.PersistentClient(path=settings.CHROMA_PERSIST_DIRECTORY)
 
@@ -86,7 +88,7 @@ class VectorStoreService:
                     })
             return contexts
         except Exception as e:
-            print(f"Error querying ChromaDB: {e}")
+            logger.exception(f"Error querying ChromaDB: {e}")
             return []
 
     @staticmethod
@@ -96,4 +98,4 @@ class VectorStoreService:
                 where={"document_id": str(document_id)}
             )
         except Exception as e:
-            print(f"Error deleting from ChromaDB: {e}")
+            logger.exception(f"Error deleting from ChromaDB: {e}")

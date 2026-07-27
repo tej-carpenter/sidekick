@@ -25,6 +25,7 @@ class UserInDBBase(UserBase):
     cgpa: Optional[float] = None
     interests: Optional[str] = None
     career_goal: Optional[str] = None
+    google_calendar_connected: bool = False
     created_at: datetime
     updated_at: datetime
 

@@ -17,6 +17,8 @@ class RoadmapRename(BaseModel):
 
 router = APIRouter()
 
+import re
+
 async def create_tasks_from_markdown(db: AsyncSession, roadmap_id: uuid.UUID, content: str):
     lines = content.split('\n')
     current_phase_id = None
@@ -40,12 +42,14 @@ async def create_tasks_from_markdown(db: AsyncSession, roadmap_id: uuid.UUID, co
             await db.flush()
             current_topic_id = task.id
             order_idx += 1
-        elif line_clean.startswith('* [ ] ') or line_clean.startswith('- [ ] '):
-            title = line_clean[6:].strip()
-            parent = current_topic_id if current_topic_id else current_phase_id
-            task = RoadmapTask(roadmap_id=roadmap_id, parent_task_id=parent, title=title, order_index=order_idx)
-            db.add(task)
-            order_idx += 1
+        else:
+            match = re.match(r'^[-*]\s+\[\s*\]\s+(.*)', line_clean)
+            if match:
+                title = match.group(1).strip()
+                parent = current_topic_id if current_topic_id else current_phase_id
+                task = RoadmapTask(roadmap_id=roadmap_id, parent_task_id=parent, title=title, order_index=order_idx)
+                db.add(task)
+                order_idx += 1
 
     await db.commit()
 

@@ -1,10 +1,14 @@
 import google.generativeai as genai
 from app.core.config import settings
 import json
+import traceback
 import google.api_core.exceptions
 
+import logging
+
+logger = logging.getLogger(__name__)
 genai.configure(api_key=settings.GEMINI_API_KEY)
-model = genai.GenerativeModel('gemini-2.5-flash-lite')
+model = genai.GenerativeModel('gemini-2.5-flash')
 
 class GeminiService:
     @staticmethod
@@ -37,12 +41,12 @@ Do NOT make up information about schedules, syllabuses, or specific academic rul
 MANUAL INSIGHT GENERATION:
 - If you identify an action the user should take or a key insight, you MAY optionally output a JSON payload to save it to their Insights Dashboard. To do this, include the following block exactly once in your response:
 <INSIGHT_PAYLOAD>
-{"title": "Short Title", "description": "Details", "priority": "HIGH|MEDIUM|LOW"}
+{{"title": "Short Title", "description": "Details", "priority": "HIGH|MEDIUM|LOW"}}
 </INSIGHT_PAYLOAD>
 
 - If the user mentions a specific upcoming event, deadline, or exam date, you MUST optionally output a JSON payload to save it to their Events Tracker. To do this, include the following block exactly once in your response:
 <EVENT_PAYLOAD>
-{"title": "Short Event Title", "date": "Date mentioned", "description": "Event details", "status": "Upcoming - Registered"}
+{{"title": "Short Event Title", "date": "Date mentioned", "description": "Event details", "status": "Upcoming - Registered"}}
 </EVENT_PAYLOAD>
 
 Be conversational, concise, and helpful.
@@ -55,7 +59,7 @@ CONTEXT:
         system_prompt += "\n\nAnswer the user's last question based on the conversation history."
 
         chat_model = genai.GenerativeModel(
-            model_name='gemini-2.5-flash-lite',
+            model_name='gemini-2.5-flash',
             system_instruction=system_prompt
         )
 
@@ -75,14 +79,20 @@ CONTEXT:
                 gemini_messages.append({"role": role, "parts": [msg["content"]]})
 
         try:
+            logger.info(f"Sending {len(gemini_messages)} messages to Gemini. Prompt size approx {len(system_prompt)} chars.")
             response = await chat_model.generate_content_async(gemini_messages)
-            return response.text
+            try:
+                return response.text
+            except ValueError as ve:
+                logger.error(f"Gemini response text extraction failed (possibly blocked by safety settings): {ve}")
+                logger.error(f"Response candidates: {response.candidates}")
+                return "I'm sorry, but I cannot generate a response for that request due to safety restrictions."
         except google.api_core.exceptions.ResourceExhausted as e:
-            print(f"Gemini quota exceeded: {e}")
+            logger.warning(f"Gemini quota exceeded: {e}")
             raise e
         except Exception as e:
-            print(f"Gemini generation error: {e}")
-            raise Exception("Failed to generate response from Sidekick")
+            logger.exception(f"Exception during Gemini generate_chat_response: {e}")
+            raise
 
     @staticmethod
     async def detect_roadmap_intent(message: str) -> dict | None:
@@ -109,7 +119,7 @@ JSON format:
                 return data
             return None
         except Exception as e:
-            print(f"INTENT PARSE ERROR: {e}")
+            logger.error(f"INTENT PARSE ERROR: {e}")
             return None
 
     @staticmethod
@@ -173,14 +183,22 @@ Document Content (first 2000 chars):
         try:
             response = await model.generate_content_async(prompt)
             cat = response.text.strip()
+            print(f"DEBUG CLASSIFY: {cat}")
             valid_cats = ["Syllabus", "Exam Schedule", "Notification", "Timetable", "Placement Notice", "Circular", "Assignment", "Academic Regulation", "Unknown"]
             
             # Case-insensitive substring match
             for valid_cat in valid_cats:
                 if valid_cat.lower() in cat.lower():
                     return valid_cat
+            # Fallback for timetable
+            if "time" in cat.lower() and "table" in cat.lower():
+                return "Timetable"
+            if "schedule" in cat.lower() and "exam" not in cat.lower():
+                return "Timetable"
+                
             return "Unknown"
-        except:
+        except Exception as e:
+            logger.error(f"Classification failed: {e}")
             return "Unknown"
 
     @staticmethod
@@ -241,8 +259,12 @@ DO NOT extract normal text, generic phrases, or things that are not actual event
 
 Today's date is: {current_date}
 
+If the document is a class timetable, extract the regular classes as weekly recurring events.
+Use the `recurrence` field with a valid iCalendar RRULE for repeating events (e.g., "RRULE:FREQ=WEEKLY;BYDAY=MO,WE" for Monday/Wednesday classes, or "RRULE:FREQ=WEEKLY" for weekly).
+If it's a one-time event, DO NOT include the `recurrence` field.
+
 Classify the status STRICTLY based on the event date compared to today's date ({current_date}):
-- If the event date is in the future (> {current_date}), status MUST be "Upcoming - Registered".
+- If the event date is in the future (> {current_date}) OR if it is a recurring event (like a timetable class), status MUST be "Upcoming - Registered".
 - If the event date is currently happening (== {current_date}), status MUST be "Ongoing - Registered".
 - If the event date is in the past (< {current_date}), status MUST be "Completed - Attended".
 
@@ -250,6 +272,13 @@ Return ONLY a valid JSON object containing a list of events. Do not include mark
 Format:
 {{
   "events": [
+    {{
+      "title": "Machine Learning Class",
+      "date": "2024-08-01",
+      "description": "Room 402, 10:00 AM",
+      "status": "Upcoming - Registered",
+      "recurrence": "RRULE:FREQ=WEEKLY;BYDAY=TU,TH"
+    }},
     {{
       "title": "Midterm Exam",
       "date": "2023-10-15",

@@ -1,8 +1,43 @@
-# Environment variables
+# =========================
+# Environment Variables
+# =========================
 .env
 .env.*
 !.env.example
 
-# OS generated files
+# Backend env
+backend/.env
+frontend/.env
+bff/.env
+
+# Google OAuth credentials
+client_secret*.json
+credentials*.json
+token.json
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
 .DS_Store
 Thumbs.db
+
+# Logs
+*.log
+logs/

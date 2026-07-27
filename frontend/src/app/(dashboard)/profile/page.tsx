@@ -54,8 +54,8 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="max-w-2xl">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8">
+    <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-8">
         <h2 className="text-2xl font-bold mb-6">Your Profile</h2>
         <p className="text-slate-400 mb-8">Update your academic details to get better, more personalized recommendations.</p>
 
@@ -144,6 +144,39 @@ export default function ProfilePage() {
           </div>
         </form>
       </div>
-    </div>
+
+      <div className="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-3xl p-8 sticky top-8">
+        <h3 className="text-xl font-bold mb-2">Integrations</h3>
+        <p className="text-slate-400 mb-6">Connect external services to unlock more features in Sidekick.</p>
+        
+        <div className="bg-slate-950 border border-slate-800 rounded-2xl p-6 flex flex-col gap-4">
+            <div className="flex items-center gap-4">
+              <div className="bg-white p-2 rounded-xl">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Google_Calendar_icon_%282020%29.svg" alt="Google Calendar" className="w-8 h-8" />
+              </div>
+              <div>
+                <h4 className="font-medium text-white text-lg">Google Calendar</h4>
+                <p className="text-sm text-slate-400">Sync your classes, assignments, and exams automatically.</p>
+              </div>
+            </div>
+            
+            {user?.google_calendar_connected ? (
+              <span className="flex items-center justify-center text-emerald-400 text-sm font-medium bg-emerald-400/10 px-4 py-2.5 rounded-xl border border-emerald-400/20 w-full mt-2">
+                <Check className="w-4 h-4 mr-2" /> Connected
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  window.location.href = `http://localhost:8000/api/v1/auth/google/login?token=${localStorage.getItem('token')}`;
+                }}
+                className="bg-white hover:bg-slate-100 text-slate-900 font-medium py-2.5 px-6 rounded-xl transition-all w-full mt-2"
+              >
+                Connect Account
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
   );
 }

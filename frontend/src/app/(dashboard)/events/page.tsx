@@ -12,6 +12,8 @@ interface Event {
   source_type: string;
   status: string;
   created_at: string;
+  recurrence?: string;
+  is_synced: boolean;
 }
 
 export default function EventsPage() {
@@ -40,6 +42,23 @@ export default function EventsPage() {
       toast.success("Event deleted");
     } catch (e) {
       toast.error("Failed to delete event");
+    }
+  };
+
+  const handleSync = async (id: string) => {
+    try {
+      const { data } = await api.post(`/events/${id}/sync-calendar`);
+      toast.success("Added to Google Calendar!");
+      if (data.link) {
+        window.open(data.link, '_blank');
+      }
+      fetchEvents(); // Refresh to show synced state
+    } catch (e: any) {
+      if (e.response?.status === 400 && e.response?.data?.detail?.includes("connected")) {
+        toast.error("Please connect your Google Calendar in Profile first");
+      } else {
+        toast.error(e.response?.data?.detail || "Failed to sync to Calendar");
+      }
     }
   };
 
@@ -82,7 +101,7 @@ export default function EventsPage() {
               <p className="text-sm text-slate-400 mb-4 line-clamp-2 min-h-[40px]">
                 {event.description || "No details provided"}
               </p>
-              <div className="flex items-center gap-4 text-xs font-medium mt-3">
+              <div className="flex items-center gap-4 text-xs font-medium mt-3 flex-wrap">
                 <span className="flex items-center gap-1.5 text-indigo-400 bg-indigo-500/10 px-2 py-1 rounded-md">
                   <Clock className="w-3.5 h-3.5" />
                   {event.event_date}
@@ -90,9 +109,28 @@ export default function EventsPage() {
                 <span className="flex items-center gap-1.5 text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-md">
                   {event.status}
                 </span>
+                {event.recurrence && (
+                  <span className="flex items-center gap-1.5 text-orange-400 bg-orange-500/10 px-2 py-1 rounded-md">
+                    Repeating
+                  </span>
+                )}
                 <span className="text-slate-500 ml-auto">
                   Source: {event.source_type}
                 </span>
+              </div>
+              <div className="mt-4 pt-4 border-t border-slate-800 flex justify-end">
+                <button
+                  onClick={() => handleSync(event.id)}
+                  disabled={event.is_synced}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    event.is_synced 
+                      ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                      : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                  }`}
+                >
+                  <Calendar className="w-4 h-4" />
+                  {event.is_synced ? 'Added to Calendar' : 'Add to Calendar'}
+                </button>
               </div>
             </div>
           ))}

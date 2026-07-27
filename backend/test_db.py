@@ -19,16 +19,11 @@ import asyncpg
 
 async def main():
     conn = await asyncpg.connect(
-        host="db.zvxbefqrvatdasvrpnhe.supabase.co",
-        port=5432,
-        user="zvxbefqrvatdasvrpnhe",
-        password="aZxJGnuRPuXXvKFf",
-        database="postgres",
-        ssl="require"
+        "postgresql://postgres.zvxbefqrvatdasvrpnhe:aZxJGnuRPuXXvKFf@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres"
     )
 
     result = await conn.fetchval("SELECT 1")
-    print(result)
+    print(f"Connection successful! Result: {result}")
 
     await conn.close()
 

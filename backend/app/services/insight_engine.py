@@ -22,6 +22,8 @@ class InsightEngine:
 
         # 1. Extract explicit events/dates
         from app.db.models import Event
+        from app.services.google_calendar import GoogleCalendarService
+        
         events_data = await GeminiService.extract_document_events(text_content)
         if events_data:
             for ev in events_data:
@@ -31,7 +33,9 @@ class InsightEngine:
                     description=ev.get("description", ""),
                     event_date=ev.get("date", "Unknown Date"),
                     source_type="DOCUMENT",
-                    status=ev.get("status", "Upcoming - Registered")
+                    status=ev.get("status", "Upcoming - Registered"),
+                    recurrence=ev.get("recurrence", None),
+                    is_synced=False
                 )
                 db.add(db_event)
             await db.commit()
